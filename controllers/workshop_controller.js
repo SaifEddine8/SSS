@@ -1,4 +1,4 @@
-
+const workShop=require('../models/workshop')
 exports.createWorShop=async(req,res)=>{
     const query=req.body
     try{
