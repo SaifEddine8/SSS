@@ -1,15 +1,18 @@
 require('dotenv').config()
 const express=require('express')
 const connectD=require('./services/connectdb')
-const workShop=require('./models/workshop')
-const workShopRouter=require('./routers/router')
+const workShopRouter=require('./routers/workShopRouter')
+const regStudentRouter=require('./routers/regStudentRouter')
 const app=express()
+
 app.use(express.json())
-
 connectD()
+app.use('/students',regStudentRouter)
+
+app.use('/workshops',workShopRouter)
 
 
-const api=process.env.API_URL
+
 app.listen(3000,()=>{
     console.log('ok')
 })
