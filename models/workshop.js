@@ -23,7 +23,14 @@ const workshopSchema=mongoose.Schema({
             default:[]
             
 
-        }
+        },
+
+        isDeleted:{
+            type:Boolean,
+            default:false,
+            select:false
+        },
+        
 
         
 

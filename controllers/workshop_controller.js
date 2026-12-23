@@ -1,4 +1,3 @@
-const e = require('express');
 const workShop=require('../models/workshop')
 exports.createWorShop=async(req,res)=>{
     const query=req.body
@@ -22,7 +21,7 @@ exports.createWorShop=async(req,res)=>{
 
 exports.getAllWorkShop=async(req,res)=>{
     try{
-        const workShops=await workShop.find()
+        const workShops=await workShop.find({isDeleted:false})
         res.status(200).json(workShops)
     }catch(e){
         res.status(404).json({
@@ -32,10 +31,51 @@ exports.getAllWorkShop=async(req,res)=>{
     }
 }
 
-
-exports.findWorkshop=async(req,res)=>{
+exports.getAllDeletedWorkShop=async(req,res)=>{
     try{
-        const workshop=await workShop.findById(req.params.id)
+        const workShops=await workShop.find({isDeleted:true})
+        res.status(200).json(workShops)
+    }catch(e){
+        res.status(404).json({
+            "mass":"not found workShops"
+        })
+
+    }
+}
+
+exports.getFilterWorkShop=async(req,res)=>{
+    try{
+        const result=await workShop.aggregate([
+           {
+            $match:{
+            capacity:{$gt:10}
+            }
+        },
+        {
+            $sort:{
+                registeredStudents:1
+            }
+        },
+        {
+            $group:{
+                _id:"$instructor",
+                totalCourse:{$sum:1},
+                highestWorkShop:{$first:"$$ROOT"},
+            }
+        }
+        ])
+        res.status(200).json(result)
+    }catch(e){
+        res.status(404).json({
+            "mass":"not found workShops"
+        })
+
+    }
+}
+exports.findOneWorkshop=async(req,res)=>{
+    const id=req.params.id
+    try{
+        const workshop=await workShop.findOne({_id:id,isDeleted:false})
         if(!workshop)
         { 
            return res.status(404).send()
@@ -50,6 +90,23 @@ exports.findWorkshop=async(req,res)=>{
         res.status(500).send()
     }
 }
+// exports.findWorkshop=async(req,res)=>{
+//     try{
+//         const workshop=await workShop.findById(req.params.id,{isDeleted:false})
+//         if(!workshop)
+//         { 
+//            return res.status(404).send()
+            
+//         }
+        
+//           return res.status(200).json(workshop)
+        
+        
+        
+//     }catch(e){
+//         res.status(500).send()
+//     }
+// }
 
 
 exports.updateWorkshop=async(req,res)=>{
@@ -93,112 +150,4 @@ exports.deleteWorkShop=async(req,res)=>{
 }
 
 
-exports.createRegister=async(req,res)=>{
-    try{
-        const workshop=await workShop.findById(req.params.id)
-        if(workshop)
-        {
-            if(workshop.capacity>0)
-            {
-                workshop.capacity=workshop.capacity-1
-                workshop.registeredStudents.push(req.body.studentName)
-                await workshop.save()
-                return res.status(200).json(workshop)
-            }
-            if(workshop.capacity<=0)
-            {
-               return res.status(400).json({
-                    'mass':'workshop is full'
-                })
-            }
-            
-        }
-        else{
-           return res.status(404).json({
-                'mass':'not found workShop'})
-            }
-    }catch(e){
-        res.status(500).send()
 
-    }
-}
-
-exports.getRegisteredStudents=async(req,res)=>{
-    try{
-        const workshop=await workShop.findById(req.params.id)
-        if(!workshop){
-            return res.status(404).json({
-                'mass':'not found workShop'}
-            )
-        }
-        return res.status(200).json(workshop.registeredStudents)
-    }catch(e){
-        res.status(500).send()
-    }
-}
-
-exports.registeredStudentByName=async(req,res)=>{
-    try{
-        const workshop=await workShop.findById(req.params.id)
-        if(!workshop){
-            return res.status(404).json({
-                'mass':'not found workShop'}
-            )
-        }
-        const student=workshop.registeredStudents.find(student=>student.name==req.query.name)
-        if(!student){
-            return res.status(404).json({
-                'mass':'not found student'}
-            )
-        }
-        return res.status(200).json(student)
-    }catch(e){
-        res.status(500).send()
-    }
-}
-
-exports.deleteRegisteredStudent=async(req,res)=>{
-    try{
-        const workshop=await workShop.findById(req.params.id)
-        if(!workshop){
-            return res.status(404).json({
-                'mass':'not found workShop'}
-            )
-        }
-        const studentIndex=workshop.registeredStudents.findIndex(student=>student.name==req.query.name)
-        if(studentIndex==-1){
-            return res.status(404).json({
-                'mass':'not found student'}
-            )
-        }
-        workshop.registeredStudents.splice(studentIndex, 1)
-        await workshop.save()
-        return res.status(200).json({
-            'mass':'student deleted successfully'}
-        )
-    }catch(e){
-        res.status(500).send()
-    }
-}
-
-exports.updateRegisteredStudent=async(req,res)=>{
-    try{
-        const workshop=await workShop.findById(req.params.id)
-        if(!workshop){
-            return res.status(404).json({
-                'mass':'not found workShop'}
-            )
-        }
-        const student=workshop.registeredStudents.find(student=>student.name==req.query.name)
-        if(!student){
-            return res.status(404).json({
-                'mass':'not found student'}
-            )
-        }
-        student.name=req.body.name || student.name
-        await workshop.save()
-        return res.status(200).json(student)
-    }catch(e){
-        res.status(500).send()
-    }
-}

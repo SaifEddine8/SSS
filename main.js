@@ -7,9 +7,9 @@ const app=express()
 
 app.use(express.json())
 connectD()
-app.use('/students',regStudentRouter)
+app.use('/',regStudentRouter)
 
-app.use('/workshops',workShopRouter)
+app.use('/',workShopRouter)
 
 
 
