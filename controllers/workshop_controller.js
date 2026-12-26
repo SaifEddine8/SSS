@@ -20,15 +20,16 @@ exports.createWorShop=async(req,res)=>{
 
 
 exports.getAllWorkShop=async(req,res)=>{
-    try{
+    // try{
         const workShops=await workShop.find({isDeleted:false})
         res.status(200).json(workShops)
-    }catch(e){
-        res.status(404).json({
-            "mass":"not found workShops"
-        })
+    // }catch(e){
+        // res.status(404).json({
+        //     "mass":"not found workShops"
+        // })
+    //     next(e)
 
-    }
+    // }
 }
 
 exports.getAllDeletedWorkShop=async(req,res)=>{
@@ -72,22 +73,23 @@ exports.getFilterWorkShop=async(req,res)=>{
 
     }
 }
-exports.findOneWorkshop=async(req,res)=>{
+exports.findOneWorkshop=async(req,res,next)=>{
     const id=req.params.id
     try{
         const workshop=await workShop.findOne({_id:id,isDeleted:false})
         if(!workshop)
         { 
-           return res.status(404).send()
+        //    return res.status(404).send()
             
         }
         
-          return res.status(200).json(workshop)
+        //   return res.status(200).json(workshop)
         
         
         
     }catch(e){
-        res.status(500).send()
+    //     res.status(500).send()
+    next(e)
     }
 }
 // exports.findWorkshop=async(req,res)=>{
