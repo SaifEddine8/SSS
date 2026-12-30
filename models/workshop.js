@@ -3,7 +3,8 @@ const mongoose=require('mongoose')
 const workshopSchema=mongoose.Schema({
     title:{
         required:true,
-        type:String
+        type:String,
+        
     },
     instructor:{
         required:true,
